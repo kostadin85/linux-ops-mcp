@@ -34,7 +34,7 @@ def uptime_hours(proc: str = "/proc") -> float:
 
 
 def temperatures(sys_root: str = "/sys") -> list[dict]:
-    """Thermal zones in degrees Celsius; on a Raspberry Pi or Jetson this includes the SoC."""
+    """Thermal zones the kernel exposes, in degrees Celsius; empty on hosts without any (e.g. most VMs)."""
     zones = []
     for zone in sorted(Path(sys_root, "class", "thermal").glob("thermal_zone*")):
         try:

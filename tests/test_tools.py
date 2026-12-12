@@ -14,9 +14,9 @@ SHOW_FAILED = (
 
 JOURNAL = "\n".join(
     [
-        "2026-12-12T10:00:01+0200 pi python3[811]: Traceback (most recent call last):",
-        "2026-12-12T10:00:01+0200 pi python3[811]: FileNotFoundError: [Errno 2] No such file or directory: '/etc/demo-app/config.json'",
-        "2026-12-12T10:00:01+0200 pi systemd[1]: demo-app.service: Main process exited, code=exited, status=1/FAILURE",
+        "2026-12-12T10:00:01+0200 host python3[811]: Traceback (most recent call last):",
+        "2026-12-12T10:00:01+0200 host python3[811]: FileNotFoundError: [Errno 2] No such file or directory: '/etc/demo-app/config.json'",
+        "2026-12-12T10:00:01+0200 host systemd[1]: demo-app.service: Main process exited, code=exited, status=1/FAILURE",
     ]
 )
 

@@ -3,8 +3,8 @@
 An [MCP](https://modelcontextprotocol.io/) server that lets an AI agent diagnose a Linux host
 (health, failed services, logs) and restart only the services you allow.
 
-It is built for small Linux devices such as a Raspberry Pi, where an agent doing second-line
-support needs eyes on the box but should not get a root shell.
+It works on any Linux host that runs systemd, physical or virtual. It is meant for second-line
+support, where the agent needs eyes on the machine but should not get a root shell.
 
 ## Tools
 
@@ -34,7 +34,7 @@ confirmation before the one tool that changes state.
 
 ## Requirements
 
-- A Linux host with systemd and Python 3.11+ (Raspberry Pi OS Bookworm ships 3.11).
+- A Linux host with systemd and Python 3.11+.
 - To read the system journal, the user running the server must be in the `systemd-journal` (or `adm`) group:
   `sudo usermod -aG systemd-journal $USER`, then log in again.
 
@@ -58,7 +58,7 @@ claude mcp add linux-ops -e LINUX_OPS_RESTARTABLE=demo-app -- ~/linux-ops-mcp/.v
 From another machine, over SSH (the MCP stdio stream runs through `ssh`; use key-based login):
 
 ```bash
-claude mcp add pi -- ssh <user>@raspberrypi.local \
+claude mcp add remote-host -- ssh <user>@<host> \
   env LINUX_OPS_RESTARTABLE=demo-app /home/<user>/linux-ops-mcp/.venv/bin/linux-ops-mcp
 ```
 
