@@ -1,0 +1,5 @@
+# Lets the user that runs linux-ops-mcp restart ONLY the listed units, without a password.
+# Replace YOUR_USER, then check and install it:
+#   sudo visudo -cf examples/sudoers.d/linux-ops-mcp
+#   sudo install -m 0440 examples/sudoers.d/linux-ops-mcp /etc/sudoers.d/linux-ops-mcp
+YOUR_USER ALL=(root) NOPASSWD: /usr/bin/systemctl restart demo-app.service
