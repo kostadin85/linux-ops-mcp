@@ -64,8 +64,8 @@ def system_health() -> dict:
     }
 
 
-def list_failed_services() -> list[dict]:
-    """Units that systemd currently reports as failed."""
+def list_failed_services() -> dict:
+    """Units that systemd currently reports as failed, with their count (0 when none have failed)."""
     result = _systemctl("list-units", "--failed", "--no-legend", "--plain")
     if not result.ok:
         raise RuntimeError(result.stderr.strip() or "systemctl list-units failed")
@@ -82,7 +82,9 @@ def list_failed_services() -> list[dict]:
                     "description": parts[4] if len(parts) > 4 else "",
                 }
             )
-    return units
+    # Always a single object: the SDK sends a returned list as one content block per item,
+    # so an empty list would reach the client as an empty reply instead of "nothing failed".
+    return {"failed_count": len(units), "units": units}
 
 
 def service_status(unit: str) -> dict:

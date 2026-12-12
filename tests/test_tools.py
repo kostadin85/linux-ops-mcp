@@ -23,9 +23,16 @@ JOURNAL = "\n".join(
 
 def test_list_failed_services(fake_run):
     fake_run.on("systemctl", "list-units", stdout=FAILED_UNITS)
-    units = server.list_failed_services()
+    result = server.list_failed_services()
+    assert result["failed_count"] == 2
+    units = result["units"]
     assert [u["unit"] for u in units] == ["demo-app.service", "backup.timer"]
     assert units[0]["description"] == "Demo app that fails until its config exists"
+
+
+def test_list_failed_services_when_nothing_failed(fake_run):
+    fake_run.on("systemctl", "list-units", stdout="")
+    assert server.list_failed_services() == {"failed_count": 0, "units": []}
 
 
 def test_service_status_parses_properties(fake_run):

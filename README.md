@@ -11,7 +11,7 @@ support, where the agent needs eyes on the machine but should not get a root she
 | Tool | What it does | Changes the host |
 | --- | --- | --- |
 | `system_health` | CPU load, memory, root disk, temperatures, uptime (read from `/proc` and `/sys`) | no |
-| `list_failed_services` | Units systemd reports as failed | no |
+| `list_failed_services` | Units systemd reports as failed, with their count (0 on a healthy host) | no |
 | `service_status(unit)` | Active/sub state, last result, exit status, restart count | no |
 | `read_logs(unit, since, grep, lines)` | Recent journal entries for one unit, newest last | no |
 | `restart_service(unit, reason)` | Restarts an allowlisted unit and returns its new status | **yes** |

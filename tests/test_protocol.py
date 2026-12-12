@@ -1,6 +1,7 @@
 """The tools as an MCP client sees them, through the SDK's in-process transport."""
 
 import asyncio
+import json
 
 from mcp import Client
 
@@ -39,6 +40,15 @@ def test_a_refused_restart_reaches_the_client_as_a_tool_error(fake_run):
     assert result.is_error
     assert "not allowlisted" in result.content[0].text
     assert fake_run.calls == []
+
+
+def test_no_failed_services_still_reaches_the_client_as_an_answer(fake_run):
+    """A healthy host must say "0 failed", not send an empty reply."""
+    fake_run.on("systemctl", "list-units", stdout="")
+    result = run(call("list_failed_services", {}))
+    assert not result.is_error
+    assert len(result.content) == 1
+    assert json.loads(result.content[0].text) == {"failed_count": 0, "units": []}
 
 
 def test_the_installed_entry_point_speaks_mcp_over_stdio():
