@@ -81,6 +81,85 @@ Restarts also need a sudoers rule for exactly those units; see `examples/sudoers
    then ask the agent to restart the service. It calls `restart_service` with a reason, and the audit
    log records it.
 
+### A real session
+
+Claude Code connected to the server over SSH, on a host where the demo had already been broken and
+fixed a few times that day. The agent found that history in the journal on its own.
+
+<details>
+<summary>Transcript (abridged; omissions marked […])</summary>
+
+```text
+> The demo-app service on my Linux host keeps failing. Use the linux-ops tools to find out why and
+  tell me how to fix it. Don't change anything yet.
+
+I'll load the read-only linux-ops tools and leave the restart tool out, since you don't want any
+changes yet.
+
+  Called linux-ops 5 times
+
+The cause is showing already, but the service also ran fine for about four minutes in the middle.
+I'll read the 28 lines that were cut off to see the full history.
+
+  Called linux-ops 2 times
+
+demo-app is failing because its config file, /etc/demo-app/config.json, is missing. The app opens
+that file at startup, crashes with FileNotFoundError, and exits with status 1. After three failed
+starts in a row, systemd stops retrying, so the service is down now. I haven't changed anything.
+
+The file seems to keep disappearing
+
+┌─────────────────┬─────────────────────────────────────┬─────────────┐
+│   Time today    │            What happened            │ Config file │
+├─────────────────┼─────────────────────────────────────┼─────────────┤
+│ 14:01           │ Crashed on start                    │ Missing     │
+├─────────────────┼─────────────────────────────────────┼─────────────┤
+│ 14:54 and 14:59 │ Started fine                        │ Present     │
+├─────────────────┼─────────────────────────────────────┼─────────────┤
+│ 15:08           │ Crashed after a restart             │ Missing     │
+├─────────────────┼─────────────────────────────────────┼─────────────┤
+│ 15:10           │ Started fine                        │ Present     │
+├─────────────────┼─────────────────────────────────────┼─────────────┤
+│ 15:14           │ Crashed after a restart, still down │ Missing     │
+└─────────────────┴─────────────────────────────────────┴─────────────┘
+
+[…]
+
+2. Put the config back, ideally from the copy that worked at 15:10. If you have to recreate it, the
+   logs show port 8080, so it may be as simple as this. The port key is my guess, so check it
+   against the script:
+   sudo mkdir -p /etc/demo-app
+   echo '{"port": 8080}' | sudo tee /etc/demo-app/config.json
+
+[…]
+
+The linux-ops tools can't create files, so you'll need to do step 2 yourself. Once the file is
+back, I can restart the service if it's on your allowlist, then check that it stays up.
+
+> I restored the config. Restart demo-app and confirm it is running.
+
+  Called linux-ops 2 times
+
+The restart went through, but earlier crashes came about a second after starting, so I'm checking
+that it stayed up.
+
+  Called linux-ops 3 times
+
+demo-app is running again. It started at 15:16:59, loaded the config and logged demo-app running,
+port 8080. There have been no crashes or automatic restarts since, and the host now has no failed
+services.
+
+[…]
+```
+
+The restart in the audit log, with the reason the agent gave:
+
+```text
+2026-12-12T13:16:59+00:00	restart	demo-app.service	exit=0	Service failed because /etc/demo-app/config.json was missing; operator restored the config and asked for a restart.
+```
+
+</details>
+
 ## Development
 
 ```bash
